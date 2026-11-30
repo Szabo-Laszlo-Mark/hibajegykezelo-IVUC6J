@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hozzáférés megtagadva - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div class="kontener">
+    <div class="kartya auth-doboz szekcio-veszely">
+        <h2>403 – Hozzáférés megtagadva</h2>
+        <p style="margin-bottom: 16px; color: var(--text-muted);">
+            Nincs megfelelő jogosultságod az oldal megtekintéséhez.
+        </p>
+        <a th:href="@{/}" class="gomb">Vissza a főoldalra</a>
+    </div>
+</div>
+</body>
+</html>

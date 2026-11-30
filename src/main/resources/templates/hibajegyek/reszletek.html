@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${hibajegy.azonositoKod} + ' - IT Szervizpult'">Hibajegy</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/fejlec :: fejlec}"></div>
+
+<div class="kontener">
+    <div class="oldal-fej">
+        <div>
+            <span class="jelveny" th:classappend="'allapot-' + ${hibajegy.allapot.name()}" th:text="${hibajegy.allapot.megjelenitettNev}">Új</span>
+            <span class="jelveny" th:classappend="'prioritas-' + ${hibajegy.prioritas.name()}" th:text="${hibajegy.prioritas.megjelenitettNev}">Közepes</span>
+            <h1 style="margin-top: 6px;" th:text="${hibajegy.azonositoKod} + ' – ' + ${hibajegy.cim}">HJ-1001</h1>
+        </div>
+        <div class="gomb-sor">
+            <a th:if="${aktualisFelhasznalo.szerepkor.nev == 'ADMIN' or (hibajegy.bejelento.id == aktualisFelhasznalo.id and hibajegy.allapot.name() == 'UJ')}"
+               th:href="@{/hibajegyek/{id}/szerkesztes(id=${hibajegy.id})}"
+               class="gomb gomb-masodlagos">Szerkesztés</a>
+            <form th:if="${aktualisFelhasznalo.szerepkor.nev == 'ADMIN' or (hibajegy.bejelento.id == aktualisFelhasznalo.id and hibajegy.allapot.name() == 'UJ')}"
+                  th:action="@{/hibajegyek/{id}/torles(id=${hibajegy.id})}" method="post" style="display:inline;"
+                  onsubmit="return confirm('Biztosan törlöd ezt a hibajegyet?');">
+                <button type="submit" class="gomb gomb-veszely">Törlés</button>
+            </form>
+            <a th:href="@{/}" class="gomb gomb-masodlagos">Vissza</a>
+        </div>
+    </div>
+
+    <div th:if="${siker}" class="uzenet uzenet-siker" th:text="${siker}"></div>
+    <div th:if="${hiba}" class="uzenet uzenet-hiba" th:text="${hiba}"></div>
+
+    <div class="folyamat-sav">
+        <div th:each="a : ${allapotok}"
+             class="folyamat-lepes"
+             th:classappend="${hibajegy.allapot == a} ? 'aktiv-lepes' : ''"
+             th:text="${a.megjelenitettNev}">Állapot</div>
+    </div>
+
+    <div class="ket-oszlop">
+        <div>
+            <div class="kartya">
+                <h2>Hiba leírása</h2>
+                <p style="white-space: pre-line;" th:text="${hibajegy.leiras}">Leírás</p>
+            </div>
+
+            <div class="kartya szekcio-kek">
+                <h2>Hozzászólások és munkanapló</h2>
+                <div th:if="${#lists.isEmpty(hozzaszolasok)}" style="color: var(--text-muted); margin-bottom: 14px;">
+                    Még nincs hozzászólás.
+                </div>
+
+                <div th:each="h : ${hozzaszolasok}" class="hozzaszolas-elem"
+                     th:classappend="${h.belsoMegjegyzes} ? 'hozzaszolas-belso' : ''">
+                    <div class="hozzaszolas-fej">
+                        <span>
+                            <strong th:text="${h.szerzo.nev}">Szerző</strong>
+                            (<span th:text="${h.szerzo.szerepkor.nev}">SZEREP</span>)
+                            <span th:if="${h.belsoMegjegyzes}" class="jelveny prioritas-MAGAS" style="margin-left: 6px;">Belső IT jegyzet</span>
+                        </span>
+                        <span th:text="${#temporals.format(h.letrehozva, 'yyyy-MM-dd HH:mm')}">Idő</span>
+                    </div>
+                    <div style="white-space: pre-line;" th:text="${h.szoveg}">Szöveg</div>
+                </div>
+
+                <form th:action="@{/hibajegyek/{id}/hozzaszolas(id=${hibajegy.id})}" method="post" style="margin-top: 16px;">
+                    <div class="mezo-csoport">
+                        <label for="szoveg">Új hozzászólás</label>
+                        <textarea id="szoveg" name="szoveg" rows="3" required placeholder="Írj üzenetet vagy munkanapló-bejegyzést..."></textarea>
+                    </div>
+                    <div class="mezo-csoport" sec:authorize="hasAnyRole('ADMIN', 'TECHNIKUS')">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 500;">
+                            <input type="checkbox" name="belsoMegjegyzes" value="true" style="width: auto;">
+                            Belső IT jegyzet (a bejelentő dolgozó nem látja)
+                        </label>
+                    </div>
+                    <button type="submit" class="gomb">Hozzászólás küldése</button>
+                </form>
+            </div>
+
+            <div class="kartya tabla-keret szekcio-lila">
+                <h2>Állapotváltozási napló</h2>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Időpont</th>
+                        <th>Módosította</th>
+                        <th>Átmenet</th>
+                        <th>Megjegyzés</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="n : ${naplok}">
+                        <td th:text="${#temporals.format(n.modositva, 'yyyy-MM-dd HH:mm')}">Idő</td>
+                        <td th:text="${n.modosito.nev}">Név</td>
+                        <td>
+                            <span th:text="${n.regiAllapot != null ? n.regiAllapot.megjelenitettNev : '–'}">Régi</span>
+                            &rarr;
+                            <strong th:text="${n.ujAllapot.megjelenitettNev}">Új</strong>
+                        </td>
+                        <td th:text="${n.megjegyzes != null ? n.megjegyzes : '-'}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="kartya">
+                <h2>Részletek</h2>
+                <div class="meta-lista">
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Bejelentő</span>
+                        <strong th:text="${hibajegy.bejelento.nev}">Név</strong>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Részleg</span>
+                        <span th:text="${hibajegy.bejelento.reszleg != null ? hibajegy.bejelento.reszleg.nev : '-'}">-</span>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Kategória</span>
+                        <span th:text="${hibajegy.kategoria.nev}">Kategória</span>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">SLA cél</span>
+                        <span th:text="${hibajegy.kategoria.slaOra} + ' óra'">24 óra</span>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Felelős technikus</span>
+                        <strong th:text="${hibajegy.technikus != null ? hibajegy.technikus.nev : 'Nincs kijelölve'}">-</strong>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Létrehozva</span>
+                        <span th:text="${#temporals.format(hibajegy.letrehozva, 'yyyy-MM-dd HH:mm')}">-</span>
+                    </div>
+                    <div class="meta-sor">
+                        <span class="meta-cimke">Utolsó frissítés</span>
+                        <span th:text="${#temporals.format(hibajegy.frissitve, 'yyyy-MM-dd HH:mm')}">-</span>
+                    </div>
+                    <div class="meta-sor" th:if="${hibajegy.lezarva != null}">
+                        <span class="meta-cimke">Lezárva</span>
+                        <span th:text="${#temporals.format(hibajegy.lezarva, 'yyyy-MM-dd HH:mm')}">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kartya szekcio-sarga" sec:authorize="hasAnyRole('ADMIN', 'TECHNIKUS')">
+                <h2>Munkafolyamat kezelése</h2>
+
+                <form th:if="${hibajegy.technikus == null or hibajegy.technikus.id != aktualisFelhasznalo.id}"
+                      th:action="@{/hibajegyek/{id}/atvesz(id=${hibajegy.id})}" method="post" style="margin-bottom: 14px;">
+                    <button type="submit" class="gomb" style="width: 100%;">Átveszem a hibajegyet</button>
+                </form>
+
+                <form sec:authorize="hasRole('ADMIN')"
+                      th:action="@{/hibajegyek/{id}/kioszt(id=${hibajegy.id})}" method="post" style="margin-bottom: 16px;">
+                    <div class="mezo-csoport">
+                        <label for="technikusId">Kiosztás technikusnak</label>
+                        <select id="technikusId" name="technikusId" required>
+                            <option th:each="t : ${technikusok}"
+                                    th:value="${t.id}"
+                                    th:text="${t.nev} + ' (' + ${t.szerepkor.nev} + ')'"
+                                    th:selected="${hibajegy.technikus != null and hibajegy.technikus.id == t.id}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="gomb gomb-masodlagos" style="width: 100%;">Kiosztás</button>
+                </form>
+
+                <form th:action="@{/hibajegyek/{id}/allapot(id=${hibajegy.id})}" method="post">
+                    <div class="mezo-csoport">
+                        <label for="ujAllapot">Állapot módosítása</label>
+                        <select id="ujAllapot" name="ujAllapot" required>
+                            <option th:each="a : ${allapotok}"
+                                    th:value="${a.name()}"
+                                    th:text="${a.megjelenitettNev}"
+                                    th:selected="${hibajegy.allapot == a}"></option>
+                        </select>
+                    </div>
+                    <div class="mezo-csoport">
+                        <label for="megjegyzes">Megjegyzés (opcionális)</label>
+                        <input type="text" id="megjegyzes" name="megjegyzes" placeholder="Indoklás vagy lépés rövid leírása">
+                    </div>
+                    <button type="submit" class="gomb" style="width: 100%;">Állapot mentése</button>
+                </form>
+            </div>
+
+            <div class="kartya szekcio-zold"
+                 th:if="${aktualisFelhasznalo.szerepkor.nev == 'DOLGOZO' and (hibajegy.allapot.name() == 'MEGOLDVA' or hibajegy.allapot.name() == 'VARAKOZIK')}">
+                <h2>Bejelentői jóváhagyás</h2>
+                <form th:if="${hibajegy.allapot.name() == 'MEGOLDVA'}"
+                      th:action="@{/hibajegyek/{id}/allapot(id=${hibajegy.id})}" method="post" style="margin-bottom: 10px;">
+                    <input type="hidden" name="ujAllapot" value="LEZARVA">
+                    <input type="hidden" name="megjegyzes" value="A bejelentő elfogadta a megoldást és lezárta a jegyet.">
+                    <button type="submit" class="gomb" style="width: 100%;">Megoldás elfogadása és lezárás</button>
+                </form>
+                <form th:action="@{/hibajegyek/{id}/allapot(id=${hibajegy.id})}" method="post">
+                    <input type="hidden" name="ujAllapot" value="FOLYAMATBAN">
+                    <input type="hidden" name="megjegyzes" value="A bejelentő visszanyitotta a hibajegyet.">
+                    <button type="submit" class="gomb gomb-masodlagos" style="width: 100%;">Újranyitás („Folyamatban”)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

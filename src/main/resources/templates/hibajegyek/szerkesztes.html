@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hibajegy szerkesztése - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/fejlec :: fejlec}"></div>
+
+<div class="kontener">
+    <div class="oldal-fej">
+        <h1 th:text="'Szerkesztés: ' + ${hibajegy.azonositoKod}">Szerkesztés</h1>
+        <a th:href="@{/hibajegyek/{id}(id=${hibajegy.id})}" class="gomb gomb-masodlagos">Vissza</a>
+    </div>
+
+    <div class="kartya" style="max-width: 720px;">
+        <form th:action="@{/hibajegyek/{id}/szerkesztes(id=${hibajegy.id})}" method="post">
+            <div class="mezo-csoport">
+                <label for="cim">Rövid cím</label>
+                <input type="text" id="cim" name="cim" th:value="${hibajegy.cim}" maxlength="140" required>
+            </div>
+
+            <div class="mezo-csoport">
+                <label for="kategoriaId">Kategória</label>
+                <select id="kategoriaId" name="kategoriaId" required>
+                    <option th:each="k : ${kategoriak}"
+                            th:value="${k.id}"
+                            th:text="${k.nev}"
+                            th:selected="${k.id == hibajegy.kategoria.id}"></option>
+                </select>
+            </div>
+
+            <div class="mezo-csoport">
+                <label for="prioritas">Prioritás</label>
+                <select id="prioritas" name="prioritas" required>
+                    <option th:each="p : ${prioritasok}"
+                            th:value="${p.name()}"
+                            th:text="${p.megjelenitettNev}"
+                            th:selected="${p == hibajegy.prioritas}"></option>
+                </select>
+            </div>
+
+            <div class="mezo-csoport">
+                <label for="leiras">Részletes leírás</label>
+                <textarea id="leiras" name="leiras" maxlength="2000" required th:text="${hibajegy.leiras}"></textarea>
+            </div>
+
+            <div class="gomb-sor">
+                <button type="submit" class="gomb">Módosítások mentése</button>
+                <a th:href="@{/hibajegyek/{id}(id=${hibajegy.id})}" class="gomb gomb-masodlagos">Mégse</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

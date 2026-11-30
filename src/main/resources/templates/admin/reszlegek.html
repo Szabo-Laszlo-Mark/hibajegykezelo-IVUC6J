@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Részlegek - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/fejlec :: fejlec}"></div>
+
+<div class="kontener">
+    <div class="oldal-fej">
+        <h1>Vállalati részlegek</h1>
+    </div>
+
+    <div th:if="${siker}" class="uzenet uzenet-siker" th:text="${siker}"></div>
+    <div th:if="${hiba}" class="uzenet uzenet-hiba" th:text="${hiba}"></div>
+
+    <div class="ket-oszlop">
+        <div class="kartya tabla-keret">
+            <h2>Részlegek listája</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>Kód</th>
+                    <th>Név</th>
+                    <th>Leírás</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reszlegek}">
+                    <td><strong th:text="${r.kod}">IT</strong></td>
+                    <td th:text="${r.nev}">IT Üzemeltetés</td>
+                    <td th:text="${r.leiras}">Leírás</td>
+                    <td>
+                        <form th:action="@{/admin/reszlegek/{id}/torles(id=${r.id})}" method="post"
+                              onsubmit="return confirm('Biztosan törlöd a részleget?');">
+                            <button type="submit" class="gomb gomb-veszely gomb-kicsi">Törlés</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="kartya">
+            <h2>Új részleg</h2>
+            <form th:action="@{/admin/reszlegek}" method="post">
+                <div class="mezo-csoport">
+                    <label for="kod">Kód</label>
+                    <input type="text" id="kod" name="kod" maxlength="16" required placeholder="Pl. MKT">
+                </div>
+                <div class="mezo-csoport">
+                    <label for="nev">Név</label>
+                    <input type="text" id="nev" name="nev" maxlength="80" required placeholder="Pl. Marketing">
+                </div>
+                <div class="mezo-csoport">
+                    <label for="leiras">Leírás</label>
+                    <input type="text" id="leiras" name="leiras" maxlength="200">
+                </div>
+                <button type="submit" class="gomb" style="width: 100%;">Hozzáadás</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

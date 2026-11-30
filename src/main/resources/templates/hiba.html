@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiba - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div class="kontener">
+    <div class="kartya auth-doboz">
+        <h2 th:text="${hibaCim ?: 'Hiba történt'}">Hiba történt</h2>
+        <p th:text="${hibaUzenet ?: 'Váratlan hiba lépett fel a kérés feldolgozása közben.'}" style="margin-bottom: 16px;"></p>
+        <a th:href="@{/}" class="gomb">Vissza a főoldalra</a>
+    </div>
+</div>
+</body>
+</html>

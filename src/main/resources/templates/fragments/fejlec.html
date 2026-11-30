@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="fejlec" th:fragment="fejlec">
+    <div class="fejlec-belso">
+        <a th:href="@{/}" class="marka">
+            <span class="marka-ikon">IT</span>
+            <span>IT Szervizpult</span>
+        </a>
+
+        <nav class="navigacio">
+            <a th:href="@{/}">Hibajegyek</a>
+            <a th:href="@{/hibajegyek/uj}">Új hibajegy</a>
+            <span class="nav-admin-csoport" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/felhasznalok}">Felhasználók</a>
+                <a th:href="@{/admin/kategoriak}">Kategóriák</a>
+                <a th:href="@{/admin/reszlegek}">Részlegek</a>
+                <a th:href="@{/admin/attekinto}">Adatbázis</a>
+            </span>
+        </nav>
+
+        <div class="felhasznalo-sav" th:if="${aktualisFelhasznalo != null}">
+            <button type="button" class="tema-kapcsolo" data-tema-gomb onclick="temaValtas()" aria-label="Sötét mód" title="Sötét / világos mód">
+                <span class="tema-ikon tema-nap">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </span>
+                <span class="tema-ikon tema-hold">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </span>
+            </button>
+            <span th:text="${aktualisFelhasznalo.nev}">Felhasználó</span>
+            <span class="szerep-jelzo" th:text="${aktualisFelhasznalo.szerepkor.nev}">SZEREP</span>
+            <form th:action="@{/kijelentkezes}" method="post" style="display:inline;">
+                <button type="submit" class="gomb gomb-masodlagos gomb-kicsi">Kilépés</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>

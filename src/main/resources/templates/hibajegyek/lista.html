@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hibajegyek - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/fejlec :: fejlec}"></div>
+
+<div class="kontener">
+    <div class="oldal-fej">
+        <h1>Hibajegyek</h1>
+        <a th:href="@{/hibajegyek/uj}" class="gomb">+ Új hibajegy</a>
+    </div>
+
+    <div th:if="${siker}" class="uzenet uzenet-siker" th:text="${siker}"></div>
+    <div th:if="${hiba}" class="uzenet uzenet-hiba" th:text="${hiba}"></div>
+
+    <div class="stat-racs" sec:authorize="hasAnyRole('ADMIN', 'TECHNIKUS')">
+        <div class="stat-kartya stat-szurke">
+            <div class="stat-cimke">Összes hibajegy</div>
+            <div class="stat-ertek" th:text="${osszesDb}">0</div>
+        </div>
+        <div class="stat-kartya stat-kek">
+            <div class="stat-cimke">Új (kiosztásra vár)</div>
+            <div class="stat-ertek" th:text="${ujDb}">0</div>
+        </div>
+        <div class="stat-kartya stat-sarga">
+            <div class="stat-cimke">Folyamatban</div>
+            <div class="stat-ertek" th:text="${folyamatbanDb}">0</div>
+        </div>
+        <div class="stat-kartya stat-zold">
+            <div class="stat-cimke">Megoldva</div>
+            <div class="stat-ertek" th:text="${megoldvaDb}">0</div>
+        </div>
+    </div>
+
+    <div class="kartya szekcio-kek">
+        <form th:action="@{/}" method="get" class="szuro-sor">
+            <input type="text" name="kereses" th:value="${kereses}" placeholder="Keresés kód vagy cím alapján...">
+            <select name="allapot">
+                <option value="">Minden állapot</option>
+                <option th:each="a : ${allapotok}"
+                        th:value="${a.name()}"
+                        th:text="${a.megjelenitettNev}"
+                        th:selected="${kivalasztottAllapot == a}"></option>
+            </select>
+            <button type="submit" class="gomb">Szűrés</button>
+            <a th:href="@{/}" class="gomb gomb-masodlagos">Alaphelyzet</a>
+        </form>
+    </div>
+
+    <div class="kartya tabla-keret">
+        <table>
+            <thead>
+            <tr>
+                <th>Hibajegy</th>
+                <th>Prioritás</th>
+                <th>Állapot</th>
+                <th>Felelős</th>
+                <th>Frissítve</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(hibajegyek)}">
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                    Nincs a feltételeknek megfelelő hibajegy.
+                </td>
+            </tr>
+            <tr th:each="h : ${hibajegyek}">
+                <td>
+                    <div>
+                        <strong th:text="${h.azonositoKod}">HJ-1001</strong> –
+                        <a th:href="@{/hibajegyek/{id}(id=${h.id})}" th:text="${h.cim}">Cím</a>
+                    </div>
+                    <div class="al-szoveg">
+                        <span th:text="${h.kategoria.nev}">Kategória</span> &middot;
+                        Bejelentő: <span th:text="${h.bejelento.nev}">Bejelentő</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="jelveny"
+                          th:classappend="'prioritas-' + ${h.prioritas.name()}"
+                          th:text="${h.prioritas.megjelenitettNev}">Közepes</span>
+                </td>
+                <td>
+                    <span class="jelveny"
+                          th:classappend="'allapot-' + ${h.allapot.name()}"
+                          th:text="${h.allapot.megjelenitettNev}">Új</span>
+                </td>
+                <td th:text="${h.technikus != null ? h.technikus.nev : 'Nincs kijelölve'}">-</td>
+                <td th:text="${#temporals.format(h.frissitve, 'yyyy-MM-dd HH:mm')}">2026-11-30</td>
+                <td>
+                    <a th:href="@{/hibajegyek/{id}(id=${h.id})}" class="gomb gomb-masodlagos gomb-kicsi">Megnyitás</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

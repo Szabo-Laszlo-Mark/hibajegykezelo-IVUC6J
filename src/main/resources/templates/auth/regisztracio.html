@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regisztráció - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div class="kontener">
+    <div class="auth-oszlopos">
+        <div class="auth-oldalpanel">
+            <div>
+                <div class="marka" style="margin-bottom: 18px;">
+                    <span class="marka-ikon">IT</span>
+                    <span>IT Szervizpult</span>
+                </div>
+                <h1>Új fiók aktiválása</h1>
+                <p>A regisztrációhoz az IT adminisztrátor által kiadott egyszer használatos meghívókód szükséges.</p>
+            </div>
+
+            <ul class="auth-pontok">
+                <li>A szerepköröd automatikusan a kódhoz van rendelve</li>
+                <li>Minden meghívókód csak egyszer használható fel</li>
+                <li>Belépés után azonnal rögzíthetsz hibajegyet</li>
+            </ul>
+        </div>
+
+        <div class="auth-urlap-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h2 style="font-size: 1.35rem; margin: 0;">Regisztráció</h2>
+                <button type="button" class="tema-kapcsolo" data-tema-gomb onclick="temaValtas()" aria-label="Sötét mód" title="Sötét / világos mód">
+                    <span class="tema-ikon tema-nap">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    </span>
+                    <span class="tema-ikon tema-hold">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                </button>
+            </div>
+
+            <div th:if="${hiba}" class="uzenet uzenet-hiba" th:text="${hiba}"></div>
+
+            <form th:action="@{/regisztracio}" method="post">
+                <div class="mezo-csoport">
+                    <label for="meghivoKod">Meghívókód</label>
+                    <input type="text" id="meghivoKod" name="meghivoKod" required autofocus placeholder="Add meg az adminisztrátortól kapott kódot">
+                </div>
+                <div class="mezo-csoport">
+                    <label for="nev">Teljes név</label>
+                    <input type="text" id="nev" name="nev" required>
+                </div>
+                <div class="mezo-csoport">
+                    <label for="felhasznalonev">Felhasználónév</label>
+                    <input type="text" id="felhasznalonev" name="felhasznalonev" minlength="3" required>
+                </div>
+                <div class="mezo-csoport">
+                    <label for="email">E-mail cím</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="mezo-csoport">
+                    <label for="reszlegId">Részleg</label>
+                    <select id="reszlegId" name="reszlegId">
+                        <option value="">-- Válassz részleget --</option>
+                        <option th:each="r : ${reszlegek}" th:value="${r.id}" th:text="${r.nev}"></option>
+                    </select>
+                </div>
+                <div class="mezo-csoport">
+                    <label for="jelszo">Jelszó</label>
+                    <input type="password" id="jelszo" name="jelszo" minlength="4" required>
+                </div>
+                <div class="gomb-sor" style="justify-content: space-between; margin-top: 18px;">
+                    <button type="submit" class="gomb">Fiók létrehozása</button>
+                    <a th:href="@{/bejelentkezes}">Vissza a belépéshez</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

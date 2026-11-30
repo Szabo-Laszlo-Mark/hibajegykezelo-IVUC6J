@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bejelentkezés - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div class="kontener">
+    <div class="auth-oszlopos">
+        <div class="auth-oldalpanel">
+            <div>
+                <div class="marka" style="margin-bottom: 18px;">
+                    <span class="marka-ikon">IT</span>
+                    <span>IT Szervizpult</span>
+                </div>
+                <h1>Vállalati hibajegykezelő</h1>
+            </div>
+            <div style="font-size: 0.85rem; color: #94a3b8;">
+                Belső IT támogatási portál
+            </div>
+        </div>
+
+        <div class="auth-urlap-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h2 style="font-size: 1.35rem; margin: 0;">Bejelentkezés</h2>
+                <button type="button" class="tema-kapcsolo" data-tema-gomb onclick="temaValtas()" aria-label="Sötét mód" title="Sötét / világos mód">
+                    <span class="tema-ikon tema-nap">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    </span>
+                    <span class="tema-ikon tema-hold">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                </button>
+            </div>
+
+            <div th:if="${param.hiba}" class="uzenet uzenet-hiba">
+                Hibás felhasználónév vagy jelszó.
+            </div>
+            <div th:if="${param.kijelentkezve}" class="uzenet uzenet-siker">
+                Sikeres kijelentkezés.
+            </div>
+            <div th:if="${siker}" class="uzenet uzenet-siker" th:text="${siker}"></div>
+
+            <form th:action="@{/bejelentkezes}" method="post">
+                <div class="mezo-csoport">
+                    <label for="username">Felhasználónév</label>
+                    <input type="text" id="username" name="username" required autofocus>
+                </div>
+                <div class="mezo-csoport">
+                    <label for="password">Jelszó</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="gomb-sor" style="justify-content: space-between; margin-top: 18px;">
+                    <button type="submit" class="gomb">Bejelentkezés</button>
+                    <a th:href="@{/regisztracio}">Regisztráció meghívókóddal</a>
+                </div>
+            </form>
+
+            <div class="demo-fiokok">
+                <strong>Tesztfiókok:</strong>
+                <ul>
+                    <li>Admin: <code>admin</code> / <code>admin123</code></li>
+                    <li>Technikus: <code>technikus</code> / <code>tech123</code></li>
+                    <li>Dolgozó: <code>dolgozo</code> / <code>dolgozo123</code></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

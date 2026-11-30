@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adatbázis-áttekintő - IT Szervizpult</title>
+    <link rel="stylesheet" th:href="@{/css/stilus.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/fejlec :: fejlec}"></div>
+
+<div class="kontener">
+    <div class="oldal-fej">
+        <h1>Adatbázis-táblák áttekintése</h1>
+    </div>
+
+    <div class="stat-racs">
+        <div class="stat-kartya stat-szurke">
+            <div class="stat-cimke">szerepkorok</div>
+            <div class="stat-ertek" th:text="${#lists.size(szerepkorok)}">0</div>
+        </div>
+        <div class="stat-kartya stat-szurke">
+            <div class="stat-cimke">reszlegek</div>
+            <div class="stat-ertek" th:text="${#lists.size(reszlegek)}">0</div>
+        </div>
+        <div class="stat-kartya stat-kek">
+            <div class="stat-cimke">felhasznalok</div>
+            <div class="stat-ertek" th:text="${#lists.size(felhasznalok)}">0</div>
+        </div>
+        <div class="stat-kartya stat-kek">
+            <div class="stat-cimke">kategoriak</div>
+            <div class="stat-ertek" th:text="${#lists.size(kategoriak)}">0</div>
+        </div>
+        <div class="stat-kartya stat-sarga">
+            <div class="stat-cimke">hibajegyek</div>
+            <div class="stat-ertek" th:text="${#lists.size(hibajegyek)}">0</div>
+        </div>
+        <div class="stat-kartya stat-sarga">
+            <div class="stat-cimke">hozzaszolasok</div>
+            <div class="stat-ertek" th:text="${#lists.size(hozzaszolasok)}">0</div>
+        </div>
+        <div class="stat-kartya stat-zold">
+            <div class="stat-cimke">allapot_naplo</div>
+            <div class="stat-ertek" th:text="${#lists.size(naplok)}">0</div>
+        </div>
+        <div class="stat-kartya stat-zold">
+            <div class="stat-cimke">meghivo_kodok</div>
+            <div class="stat-ertek" th:text="${#lists.size(meghivoKodok)}">0</div>
+        </div>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-kek">
+        <h2>1. szerepkorok</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Név</th><th>Leírás</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="sz : ${szerepkorok}">
+                <td th:text="${sz.id}">1</td>
+                <td><strong th:text="${sz.nev}">ADMIN</strong></td>
+                <td th:text="${sz.leiras}">Leírás</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-kek">
+        <h2>2. reszlegek</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Kód</th><th>Név</th><th>Leírás</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reszlegek}">
+                <td th:text="${r.id}">1</td>
+                <td><strong th:text="${r.kod}">IT</strong></td>
+                <td th:text="${r.nev}">IT Üzemeltetés</td>
+                <td th:text="${r.leiras}">Leírás</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-kek">
+        <h2>3. felhasznalok</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Név</th><th>Felhasználónév</th><th>E-mail</th><th>Szerepkör</th><th>Részleg</th><th>Aktív</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${felhasznalok}">
+                <td th:text="${f.id}">1</td>
+                <td th:text="${f.nev}">Név</td>
+                <td th:text="${f.felhasznalonev}">user</td>
+                <td th:text="${f.email}">email</td>
+                <td th:text="${f.szerepkor.nev}">ADMIN</td>
+                <td th:text="${f.reszleg != null ? f.reszleg.nev : '-'}">-</td>
+                <td th:text="${f.aktiv ? 'Igen' : 'Nem'}">Igen</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-kek">
+        <h2>4. kategoriak</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Név</th><th>Leírás</th><th>SLA (óra)</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="k : ${kategoriak}">
+                <td th:text="${k.id}">1</td>
+                <td th:text="${k.nev}">Hardver</td>
+                <td th:text="${k.leiras}">Leírás</td>
+                <td th:text="${k.slaOra}">24</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-sarga">
+        <h2>5. hibajegyek</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Kód</th><th>Cím</th><th>Prioritás</th><th>Állapot</th><th>Bejelentő</th><th>Technikus</th><th>Kategória</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${hibajegyek}">
+                <td th:text="${h.id}">1</td>
+                <td><strong th:text="${h.azonositoKod}">HJ-1001</strong></td>
+                <td th:text="${h.cim}">Cím</td>
+                <td th:text="${h.prioritas.megjelenitettNev}">Magas</td>
+                <td th:text="${h.allapot.megjelenitettNev}">Új</td>
+                <td th:text="${h.bejelento.nev}">Bejelentő</td>
+                <td th:text="${h.technikus != null ? h.technikus.nev : '-'}">-</td>
+                <td th:text="${h.kategoria.nev}">Hardver</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-sarga">
+        <h2>6. hozzaszolasok</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Hibajegy</th><th>Szerző</th><th>Belső</th><th>Szöveg</th><th>Létrehozva</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="hz : ${hozzaszolasok}">
+                <td th:text="${hz.id}">1</td>
+                <td th:text="${hz.hibajegy.azonositoKod}">HJ-1001</td>
+                <td th:text="${hz.szerzo.nev}">Név</td>
+                <td th:text="${hz.belsoMegjegyzes ? 'Igen' : 'Nem'}">Nem</td>
+                <td th:text="${hz.szoveg}">Szöveg</td>
+                <td th:text="${#temporals.format(hz.letrehozva, 'yyyy-MM-dd HH:mm')}">Idő</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-lila">
+        <h2>7. allapot_naplo</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Hibajegy</th><th>Régi állapot</th><th>Új állapot</th><th>Módosító</th><th>Megjegyzés</th><th>Időpont</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="n : ${naplok}">
+                <td th:text="${n.id}">1</td>
+                <td th:text="${n.hibajegy.azonositoKod}">HJ-1001</td>
+                <td th:text="${n.regiAllapot != null ? n.regiAllapot.megjelenitettNev : '-'}">-</td>
+                <td th:text="${n.ujAllapot.megjelenitettNev}">Új</td>
+                <td th:text="${n.modosito.nev}">Név</td>
+                <td th:text="${n.megjegyzes != null ? n.megjegyzes : '-'}">-</td>
+                <td th:text="${#temporals.format(n.modositva, 'yyyy-MM-dd HH:mm')}">Idő</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="kartya tabla-keret szekcio-zold">
+        <h2>8. meghivo_kodok</h2>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Kód</th><th>Szerepkör</th><th>Létrehozó</th><th>Felhasználva</th><th>Felhasználta</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${meghivoKodok}">
+                <td th:text="${m.id}">1</td>
+                <td><strong th:text="${m.kod}">Kod</strong></td>
+                <td th:text="${m.szerepkor.nev}">DOLGOZO</td>
+                <td th:text="${m.letrehozo.nev}">Admin</td>
+                <td th:text="${m.felhasznalva ? 'Igen' : 'Nem'}">Nem</td>
+                <td th:text="${m.felhasznalta != null ? m.felhasznalta.nev : '-'}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
